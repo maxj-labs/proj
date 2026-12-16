@@ -44,7 +44,7 @@ The `proj` convention follows a simple group-to-array inheritance model:
 
 ## Convention Registration
 
-The convention must be registered in `zarr_conventions`:
+The convention MUST be registered in `zarr_conventions`:
 
 ```json
 {
@@ -81,6 +81,8 @@ All properties use the `proj:` namespace prefix and are placed at the root `attr
 
 \* At least one of `proj:code`, `proj:wkt2`, or `proj:projjson` MUST be provided.
 
+Data that does not have a CRS, such as non-rectified imagery with Ground Control Points, MUST NOT declare this convention.
+
 **Note**: For spatial coordinate information (bounding box, transform, shape, dimensions), use the [`spatial` convention](https://github.com/zarr-conventions/spatial) in composition with this convention.
 
 
@@ -109,10 +111,7 @@ codes that software is likely to support, are listed in the following table.
 | Open Geospatial Consortium (OGC)        | <http://www.opengis.net/def/crs/OGC>                       |
 | ESRI                                    | <https://spatialreference.org/ref/esri/>                   |
 
-The `proj:code` field SHOULD be omitted in the following cases:
-
-- The data does not have a CRS, such as in the case of non-rectified imagery with Ground Control Points.
-- A CRS exists, but there is no valid CRS identifier for it. In this case, the CRS should be provided in `proj:wkt2` and/or `proj:projjson`.
+This field SHOULD be omitted when there is no valid CRS identifier for the CRS. In this case, the CRS is provided in `proj:wkt2` and/or `proj:projjson`.
 
 #### proj:wkt2
 
@@ -126,10 +125,7 @@ The CRS of the data, as a WKT2 string conforming to ISO 19162:2019 ([OGC 18-010r
 
 Writers SHOULD use ISO 19162:2019. Readers SHOULD accept both revisions. A WKT1 string MUST NOT be used. The root keyword of the string MUST be a CRS keyword, such as `GEOGCRS`, `PROJCRS` or `COMPOUNDCRS`.
 
-This field SHOULD be omitted in the following cases:
-
-- The data does not have a CRS, such as in the case of non-rectified imagery with Ground Control Points.
-- A CRS exists, but there is no valid WKT2 string for it.
+This field SHOULD be omitted when there is no valid WKT2 string for the CRS.
 
 #### proj:projjson
 
@@ -142,10 +138,7 @@ The CRS of the data, as a [PROJJSON](https://proj.org/en/stable/specifications/p
 see the [JSON Schema](https://proj.org/schemas/v0.7/projjson.schema.json) for details.
 The object MUST be a CRS, not another PROJJSON object such as a datum or an ellipsoid.
 
-This field SHOULD be omitted in the following cases:
-
-- The data does not have a CRS, such as in the case of non-rectified imagery with Ground Control Points.
-- A CRS exists, but there is no valid PROJJSON for it.
+This field SHOULD be omitted when there is no valid PROJJSON object for the CRS.
 
 ## Versioning and Compatibility
 
