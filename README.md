@@ -25,8 +25,6 @@ Examples:
 - [WKT2](examples/wkt2.json)
 - [Composition with multiscales](examples/multiscales.json)
 
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals, as shown here.
-
 ## Motivation
 
 - Provides simple, standardized CRS encoding without complex nested structures
@@ -168,14 +166,14 @@ The `proj` convention allows one or more CRS representations to be present simul
 
 ### For writers
 
-- SHOULD include `proj:wkt2`, as it is a self-contained, lossless CRS representation that requires no external database for resolution and is widely supported.
+- SHOULD always include `proj:wkt2`, as it is a self-contained, lossless CRS representation that requires no external database for resolution and is widely supported.
 - MAY include `proj:code` alongside `proj:wkt2` when a well-known CRS identifier exists, to aid human readability and to support readers that can resolve CRS identifiers efficiently from a local database. Note that resolving a CRS identifier may require a network request or a local PROJ database, so it SHOULD NOT be the only representation provided.
 - MAY additionally include `proj:projjson` for JSON-native consumers.
 - When multiple representations are provided, writers are responsible for ensuring that all representations describe the same CRS. Inconsistent representations constitute a data quality error.
 
 ### For readers
 
-- When multiple representations are present, readers MAY choose whichever representation best suits their environment (e.g., `proj:code` for efficiency when a local CRS database is available; `proj:wkt2` or `proj:projjson` for self-contained resolution without an external database).
+- When multiple representations are present, readers may choose whichever representation best suits their environment (e.g., `proj:code` for efficiency when a local CRS database is available; `proj:wkt2` or `proj:projjson` for self-contained resolution without an external database).
 - Readers are not required to validate consistency across representations. Writers bear responsibility for providing equivalent alternatives, following the principle established by the [CF Conventions](https://cfconventions.org/cf-conventions/cf-conventions.html#use-of-the-crs-well-known-text-format): *"the onus is on data producers to ensure that their property values are consistent"*.
 - If a discrepancy between representations is detected, the `proj:wkt2` representation takes precedence. A discrepancy indicates a data quality issue on the writer's side. Readers SHOULD surface the inconsistency and advise users to report it to the data provider.
 
