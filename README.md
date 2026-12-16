@@ -262,56 +262,60 @@ Example:
 
 ```json
 {
-  "zarr_conventions": [
-    {
-      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json",
-      "spec_url": "https://github.com/zarr-conventions/multiscales/blob/v0.1/README.md",
-      "uuid": "d35379db-88df-4056-af3a-620245f8e347",
-      "name": "multiscales",
-      "description": "Multiscale layout of zarr datasets"
-    },
-    {
-      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/proj/refs/tags/v0.1/schema.json",
-      "spec_url": "https://github.com/zarr-conventions/proj/blob/v0.1/README.md",
-      "uuid": "f17cb550-5864-4468-aeb7-f3180cfb622f",
-      "name": "proj",
-      "description": "Coordinate reference system information for geospatial data"
-    },
-    {
-      "schema_url": "https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v0.1/schema.json",
-      "spec_url": "https://github.com/zarr-conventions/spatial/blob/v0.1/README.md",
-      "uuid": "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
-      "name": "spatial",
-      "description": "Spatial coordinate information"
-    }
-  ],
-  "multiscales": {
-    "layout": [
-      {
-        "asset": "r10m",
-        "transform": {
-          "scale": [1.0, 1.0],
-          "translation": [0.0, 0.0]
+  "zarr_format": 3,
+  "node_type": "group",
+  "attributes": {
+      "zarr_conventions": [
+        {
+          "schema_url": "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json",
+          "spec_url": "https://github.com/zarr-conventions/multiscales/blob/v0.1/README.md",
+          "uuid": "d35379db-88df-4056-af3a-620245f8e347",
+          "name": "multiscales",
+          "description": "Multiscale layout of zarr datasets"
         },
-        "spatial:shape": [1200, 1200],
-        "spatial:transform": [10.0, 0.0, 500000.0, 0.0, -10.0, 5000000.0]
+        {
+          "schema_url": "https://raw.githubusercontent.com/zarr-conventions/proj/refs/tags/v0.1/schema.json",
+          "spec_url": "https://github.com/zarr-conventions/proj/blob/v0.1/README.md",
+          "uuid": "f17cb550-5864-4468-aeb7-f3180cfb622f",
+          "name": "proj",
+          "description": "Coordinate reference system information for geospatial data"
+        },
+        {
+          "schema_url": "https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v0.1/schema.json",
+          "spec_url": "https://github.com/zarr-conventions/spatial/blob/v0.1/README.md",
+          "uuid": "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
+          "name": "spatial",
+          "description": "Spatial coordinate information"
+        }
+      ],
+      "multiscales": {
+        "layout": [
+          {
+            "asset": "r10m",
+            "transform": {
+              "scale": [1.0, 1.0],
+              "translation": [0.0, 0.0]
+            },
+            "spatial:shape": [1200, 1200],
+            "spatial:transform": [10.0, 0.0, 500000.0, 0.0, -10.0, 5000000.0]
+          },
+          {
+            "asset": "r20m",
+            "derived_from": "r10m",
+            "transform": {
+              "scale": [2.0, 2.0],
+              "translation": [0.0, 0.0]
+            },
+            "spatial:shape": [600, 600],
+            "spatial:transform": [20.0, 0.0, 500000.0, 0.0, -20.0, 5000000.0]
+          }
+        ]
       },
-      {
-        "asset": "r20m",
-        "derived_from": "r10m",
-        "transform": {
-          "scale": [2.0, 2.0],
-          "translation": [0.0, 0.0]
-        },
-        "spatial:shape": [600, 600],
-        "spatial:transform": [20.0, 0.0, 500000.0, 0.0, -20.0, 5000000.0]
-      }
-    ]
-  },
-  "proj:code": "EPSG:32633",
-  "proj:wkt2": "PROJCRS[\"WGS 84 / UTM zone 33N\",BASEGEOGCRS[\"WGS 84\",ENSEMBLE[\"World Geodetic System 1984 ensemble\",MEMBER[\"World Geodetic System 1984 (Transit)\"],MEMBER[\"World Geodetic System 1984 (G730)\"],MEMBER[\"World Geodetic System 1984 (G873)\"],MEMBER[\"World Geodetic System 1984 (G1150)\"],MEMBER[\"World Geodetic System 1984 (G1674)\"],MEMBER[\"World Geodetic System 1984 (G1762)\"],MEMBER[\"World Geodetic System 1984 (G2139)\"],MEMBER[\"World Geodetic System 1984 (G2296)\"],ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[2.0]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]],CONVERSION[\"UTM zone 33N\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",15,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",0.9996,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Navigation and medium accuracy spatial referencing.\"],AREA[\"Between 12°E and 18°E, northern hemisphere between equator and 84°N, onshore and offshore. Austria. Bosnia and Herzegovina. Cameroon. Central African Republic. Chad. Congo. Croatia. Czechia. Democratic Republic of the Congo (Zaire). Gabon. Germany. Hungary. Italy. Libya. Malta. Niger. Nigeria. Norway. Poland. San Marino. Slovakia. Slovenia. Svalbard. Sweden. Vatican City State.\"],BBOX[0,12,84,18]],ID[\"EPSG\",32633]]",
-  "spatial:dimensions": ["Y", "X"],
-  "spatial:bbox": [500000.0, 4988000.0, 512000.0, 5000000.0]
+      "proj:code": "EPSG:32633",
+      "proj:wkt2": "PROJCRS[\"WGS 84 / UTM zone 33N\",BASEGEOGCRS[\"WGS 84\",ENSEMBLE[\"World Geodetic System 1984 ensemble\",MEMBER[\"World Geodetic System 1984 (Transit)\"],MEMBER[\"World Geodetic System 1984 (G730)\"],MEMBER[\"World Geodetic System 1984 (G873)\"],MEMBER[\"World Geodetic System 1984 (G1150)\"],MEMBER[\"World Geodetic System 1984 (G1674)\"],MEMBER[\"World Geodetic System 1984 (G1762)\"],MEMBER[\"World Geodetic System 1984 (G2139)\"],MEMBER[\"World Geodetic System 1984 (G2296)\"],ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[2.0]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]],CONVERSION[\"UTM zone 33N\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",15,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",0.9996,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Navigation and medium accuracy spatial referencing.\"],AREA[\"Between 12°E and 18°E, northern hemisphere between equator and 84°N, onshore and offshore. Austria. Bosnia and Herzegovina. Cameroon. Central African Republic. Chad. Congo. Croatia. Czechia. Democratic Republic of the Congo (Zaire). Gabon. Germany. Hungary. Italy. Libya. Malta. Niger. Nigeria. Norway. Poland. San Marino. Slovakia. Slovenia. Svalbard. Sweden. Vatican City State.\"],BBOX[0,12,84,18]],ID[\"EPSG\",32633]]",
+      "spatial:dimensions": ["Y", "X"],
+      "spatial:bbox": [500000.0, 4988000.0, 512000.0, 5000000.0]
+  }
 }
 ```
 
