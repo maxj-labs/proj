@@ -26,6 +26,8 @@ This convention focuses solely on CRS definitions. For spatial coordinate inform
     - [PROJJSON](examples/projjson.json)
     - [composition with multiscales](examples/multiscales.json)
 
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals, as shown here.
+
 ## Motivation
 
 - Provides simple, standardized CRS encoding without complex nested structures
@@ -173,7 +175,7 @@ guidance promotes interoperability across different software environments.
 
 ### For writers
 
-- SHOULD always include `proj:wkt2`, as it is a self-contained, lossless CRS representation that requires
+- SHOULD include `proj:wkt2`, as it is a self-contained, lossless CRS representation that requires
   no external database for resolution and is widely supported.
 - MAY include `proj:code` alongside `proj:wkt2` when a well-known CRS identifier exists, to aid human
   readability and to support readers that can resolve codes efficiently from a local database. Note that
@@ -185,7 +187,7 @@ guidance promotes interoperability across different software environments.
 
 ### For readers
 
-- When multiple representations are present, readers may choose whichever representation best suits their
+- When multiple representations are present, readers MAY choose whichever representation best suits their
   environment (e.g., `proj:code` for efficiency when a local CRS database is available; `proj:wkt2` or
   `proj:projjson` for self-contained resolution without an external database).
 - Readers are not required to validate consistency across representations. Writers bear responsibility
