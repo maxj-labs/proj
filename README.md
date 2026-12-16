@@ -1,13 +1,12 @@
-# Geospatial Projection Attribute Extension for Zarr
+# Geospatial CRS Convention for Zarr (proj)
 
 - **UUID**: f17cb550-5864-4468-aeb7-f3180cfb622f
 - **Name**: proj
 - **Namespace**: `proj:`
 - **Schema URL**: <https://raw.githubusercontent.com/zarr-conventions/proj/refs/tags/v0.1/schema.json>
 - **Spec URL**: <https://github.com/zarr-conventions/proj/blob/v0.1/README.md>
-- **Extension Maturity Classification**: Pilot
+- **Extension Maturity Classification**: Candidate
 - **Owner**: @emmanuelmathot, @maxrjones
-
 
 ## Description
 
@@ -19,18 +18,21 @@ This convention focuses solely on CRS definitions. For spatial coordinate inform
 - Composability with other conventions such as multiscales and spatial
 - Cleaner separation of concerns between coordinate systems and coordinate transformations
 
-- Examples:
-    - [EPSG:26711](examples/epsg26711.json)
-    - [EPSG:3857](examples/epsg3587.json)
-    - [wkt2](examples/wkt2.json)
-    - [composition with multiscales](examples/multiscales.json)
+Examples:
+
+- [EPSG:26711](examples/epsg26711.json)
+- [EPSG:3857](examples/epsg3857.json)
+- [WKT2](examples/wkt2.json)
+- [Composition with multiscales](examples/multiscales.json)
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals, as shown here.
 
 ## Motivation
 
 - Provides simple, standardized CRS encoding without complex nested structures
-- Compatible with existing geospatial tools (GDAL, rasterio, pyproj)
-- Modular design - focuses solely on CRS definitions, composable with spatial coordinate conventions
-- Enables composability - can extend other conventions like multiscales with CRS information
+- Is compatible with existing geospatial tools (GDAL, rasterio, pyproj)
+- Has a modular design: focuses solely on CRS definitions, composable with spatial coordinate conventions
+- Enables composability: can extend other conventions like multiscales with CRS information
 
 ## Inheritance Model
 
@@ -38,12 +40,12 @@ The `proj` convention follows a simple group-to-array inheritance model:
 
 ### Inheritance Rules
 
-1. **Group-level definition** (recommended): When `proj` convention is defined at the group level, it applies to all arrays that are direct children of that group. It does not apply to groups or arrays deeper in the hierarchy (e.g., grandchildren).
+1. **Group-level definition** (recommended): When the `proj` convention is defined at the group level, it applies to all arrays that are direct children of that group. It does not apply to groups or arrays deeper in the hierarchy (e.g., grandchildren).
 2. **Array-level override**: An array can override the group's `proj` convention with its own CRS definition. The three properties `proj:code`, `proj:wkt2` and `proj:projjson` are one CRS definition: if an array has one or more of them, none of these properties of its parent group applies to the array.
 
 ## Convention Registration
 
-The convention must be registered in `zarr_conventions`:
+The convention MUST be registered in `zarr_conventions`:
 
 ```json
 {
@@ -74,14 +76,15 @@ All properties use the `proj:` namespace prefix and are placed at the root `attr
 
 |Property|Type|Description|Required|Reference|
 |---|---|---|---|---|
-|**proj:code**|`string`|CRS identifier in the form authority:code (e.g., EPSG:4326)|Conditional*|[proj:code](#projcode)|
+|**proj:code**|`string`|CRS identifier in the form `authority:code` (e.g., `EPSG:4326`)|Conditional*|[proj:code](#projcode)|
 |**proj:wkt2**|`string`|WKT2 (ISO 19162) CRS representation|Conditional*|[proj:wkt2](#projwkt2)|
 |**proj:projjson**|`object`|PROJJSON CRS representation|Conditional*|[proj:projjson](#projprojjson)|
 
 \* At least one of `proj:code`, `proj:wkt2`, or `proj:projjson` MUST be provided.
 
-**Note**: For spatial coordinate information (bounding box, transform, shape, dimensions), use the [`spatial` convention](https://github.com/zarr-conventions/spatial) in composition with this convention.
+Data that does not have a CRS, such as non-rectified imagery with Ground Control Points, MUST NOT declare this convention.
 
+**Note**: For spatial coordinate information (bounding box, transform, shape, dimensions), use the [`spatial` convention](https://github.com/zarr-conventions/spatial) in composition with this convention.
 
 ### Field Details
 
@@ -89,60 +92,46 @@ Additional properties are allowed.
 
 #### proj:code
 
-CRS identifier in the form authority:code (e.g., EPSG:4326)
+CRS identifier in the form `authority:code` (e.g., `EPSG:4326`)
 
-* **Type**: `string`
-* **Required**: No
-* **Pattern**: `^[^:]+:[^:]+$`
+- **Type**: `string`
+- **Required**: Conditional (see [Properties](#properties))
+- **Pattern**: `^[^:]+:[^:]+$`
 
-A CRS identifier is a string in the form "authority:code", e.g., "EPSG:4326" or "IAU_2015:30100", as used by
-the [PROJ](https://proj.org/) library. The authority is the registry that defines the CRS, and the code identifies
-the CRS in that registry. Different authorities may define different string formats, so the pattern only requires
-an authority and a code separated by a single colon. Examples of known authorities, where one can find well-known
-codes that software is likely to support, are listed in the following table.
+A CRS identifier is a string in the form `authority:code`, e.g., `EPSG:4326` or `IAU_2015:30100`, as used by the [PROJ](https://proj.org/) library. The authority is the registry that defines the CRS, and the code identifies the CRS in that registry. Different authorities may define different string formats, so the pattern only requires an authority and a code separated by a single colon. Examples of known authorities, where one can find well-known codes that software is likely to support, are listed in the following table.
 
-| Authority Name                          | URL                                                        |
-| --------------------------------------- | ---------------------------------------------------------- |
-| European Petroleum Survey Groups (EPSG) | <http://www.opengis.net/def/crs/EPSG> or <http://epsg.org> |
-| International Astronomical Union (IAU)  | <http://www.opengis.net/def/crs/IAU>                       |
-| Open Geospatial Consortium (OGC)        | <http://www.opengis.net/def/crs/OGC>                       |
-| ESRI                                    | <https://spatialreference.org/ref/esri/>                   |
+| Authority Name                         | URL                                                         |
+| -------------------------------------- | ----------------------------------------------------------- |
+| European Petroleum Survey Group (EPSG) | <http://www.opengis.net/def/crs/EPSG> or <https://epsg.org> |
+| International Astronomical Union (IAU) | <http://www.opengis.net/def/crs/IAU>                        |
+| Open Geospatial Consortium (OGC)       | <http://www.opengis.net/def/crs/OGC>                        |
+| Esri (ESRI)                            | <https://spatialreference.org/ref/esri/>                    |
 
-The `proj:code` field SHOULD be omitted in the following cases:
-
-- The data does not have a CRS, such as in the case of non-rectified imagery with Ground Control Points.
-- A CRS exists, but there is no valid authority code for it. In this case, the CRS should be provided in `proj:wkt2` and/or `proj:projjson`.
+This field SHOULD be omitted when there is no valid CRS identifier for the CRS. In this case, the CRS is provided in `proj:wkt2` and/or `proj:projjson`.
 
 #### proj:wkt2
 
 WKT2 (ISO 19162) CRS representation
 
-* **Type**: `string`
-* **Required**: No
+- **Type**: `string`
+- **Required**: Conditional (see [Properties](#properties))
 
 The CRS of the data, as a WKT2 string conforming to ISO 19162:2019 ([OGC 18-010r11](https://docs.ogc.org/is/18-010r11/18-010r11.pdf)) or ISO 19162:2015 ([OGC 12-063r5](https://docs.ogc.org/is/12-063r5/12-063r5.html)).
 
 Writers SHOULD use ISO 19162:2019. Readers SHOULD accept both revisions. A WKT1 string MUST NOT be used.
 
-This field SHOULD be omitted in the following cases:
-
-- The data does not have a CRS, such as in the case of non-rectified imagery with Ground Control Points.
-- A CRS exists, but there is no valid WKT2 string for it.
+This field SHOULD be omitted when there is no valid WKT2 string for the CRS.
 
 #### proj:projjson
 
 PROJJSON CRS representation
 
-* **Type**: `object`
-* **Required**: No
+- **Type**: `object`
+- **Required**: Conditional (see [Properties](#properties))
 
-The CRS of the data, as a [PROJJSON](https://proj.org/en/stable/specifications/projjson.html) object,
-see the [JSON Schema](https://proj.org/schemas/v0.7/projjson.schema.json) for details.
+The CRS of the data, as a [PROJJSON](https://proj.org/en/stable/specifications/projjson.html) object. See the [JSON Schema](https://proj.org/schemas/v0.7/projjson.schema.json) for details.
 
-This field SHOULD be omitted in the following cases:
-
-- The data does not have a CRS, such as in the case of non-rectified imagery with Ground Control Points.
-- A CRS exists, but there is no valid PROJJSON for it.
+This field SHOULD be omitted when there is no valid PROJJSON object for the CRS.
 
 ## Versioning and Compatibility
 
@@ -168,32 +157,20 @@ Per the Zarr Conventions Framework, this convention is safely ignorable: it chan
 
 ## Recommendations
 
-The `proj` convention allows one or more CRS representations to be present simultaneously. The following
-guidance promotes interoperability across different software environments.
+The `proj` convention allows one or more CRS representations to be present simultaneously. The following guidance promotes interoperability across different software environments.
 
 ### For writers
 
-- SHOULD always include `proj:wkt2`, as it is a self-contained, lossless CRS representation that requires
-  no external database for resolution and is widely supported.
-- MAY include `proj:code` alongside `proj:wkt2` when a well-known authority code exists, to aid human
-  readability and to support readers that can resolve codes efficiently from a local database. Note that
-  resolving an authority code may require a network request or a local PROJ database, so it SHOULD NOT be
-  the only representation provided.
+- SHOULD include `proj:wkt2`, as it is a self-contained, lossless CRS representation that requires no external database for resolution and is widely supported.
+- MAY include `proj:code` alongside `proj:wkt2` when a well-known CRS identifier exists, to aid human readability and to support readers that can resolve CRS identifiers efficiently from a local database. Note that resolving a CRS identifier may require a network request or a local PROJ database, so it SHOULD NOT be the only representation provided.
 - MAY additionally include `proj:projjson` for JSON-native consumers.
-- When multiple representations are provided, writers are responsible for ensuring that all
-  representations describe the same CRS. Inconsistent representations constitute a data quality error.
+- When multiple representations are provided, writers are responsible for ensuring that all representations describe the same CRS. Inconsistent representations constitute a data quality error.
 
 ### For readers
 
-- When multiple representations are present, readers may choose whichever representation best suits their
-  environment (e.g., `proj:code` for efficiency when a local CRS database is available; `proj:wkt2` or
-  `proj:projjson` for self-contained resolution without an external database).
-- Readers are not required to validate consistency across representations. Writers bear responsibility
-  for providing equivalent alternatives, following the principle established by the CF Conventions:
-  _"the onus is on data producers to ensure that their property values are consistent"_.
-- If a discrepancy between representations is detected, the `proj:wkt2` representation takes precedence. This indicates a data quality issue on the
-  writer's side. Readers SHOULD 
-  surface the inconsistency and advise users to report it to the data provider.
+- When multiple representations are present, readers MAY choose whichever representation best suits their environment (e.g., `proj:code` for efficiency when a local CRS database is available; `proj:wkt2` or `proj:projjson` for self-contained resolution without an external database).
+- Readers are not required to validate consistency across representations. Writers bear responsibility for providing equivalent alternatives, following the principle established by the [CF Conventions](https://cfconventions.org/cf-conventions/cf-conventions.html#use-of-the-crs-well-known-text-format): *"the onus is on data producers to ensure that their property values are consistent"*.
+- If a discrepancy between representations is detected, the `proj:wkt2` representation takes precedence. A discrepancy indicates a data quality issue on the writer's side. Readers SHOULD surface the inconsistency and advise users to report it to the data provider.
 
 ## Axis order
 
@@ -243,6 +220,7 @@ The `proj` convention defines only the coordinate reference system. For complete
       }
     ],
     "proj:code": "EPSG:3857",
+    "proj:wkt2": "PROJCRS[\"WGS 84 / Pseudo-Mercator\",BASEGEOGCRS[\"WGS 84\",ENSEMBLE[\"World Geodetic System 1984 ensemble\",MEMBER[\"World Geodetic System 1984 (Transit)\"],MEMBER[\"World Geodetic System 1984 (G730)\"],MEMBER[\"World Geodetic System 1984 (G873)\"],MEMBER[\"World Geodetic System 1984 (G1150)\"],MEMBER[\"World Geodetic System 1984 (G1674)\"],MEMBER[\"World Geodetic System 1984 (G1762)\"],MEMBER[\"World Geodetic System 1984 (G2139)\"],MEMBER[\"World Geodetic System 1984 (G2296)\"],ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[2.0]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]],CONVERSION[\"Popular Visualisation Pseudo-Mercator\",METHOD[\"Popular Visualisation Pseudo Mercator\",ID[\"EPSG\",1024]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"False easting\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"easting (X)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"northing (Y)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Web mapping and visualisation.\"],AREA[\"World between 85.06°S and 85.06°N.\"],BBOX[-85.06,-180,85.06,180]],ID[\"EPSG\",3857]]",
     "spatial:dimensions": ["Y", "X"],
     "spatial:bbox": [
       -20037508.342789244,
@@ -262,11 +240,11 @@ The `proj` convention defines only the coordinate reference system. For complete
 }
 ```
 
-See the following examples for different CRS specifications:
+See the following examples for different CRS representations:
 
-- [examples/epsg3587.json](examples/epsg3587.json) - Web Mercator projection with EPSG code
-- [examples/epsg26711.json](examples/epsg26711.json) - UTM projection
-- [examples/wkt2.json](examples/wkt2.json) - CRS defined using WKT2 format
+- [examples/epsg3857.json](examples/epsg3857.json) - Web Mercator CRS, defined with a CRS identifier and WKT2
+- [examples/epsg26711.json](examples/epsg26711.json) - UTM CRS, defined with a CRS identifier and WKT2
+- [examples/wkt2.json](examples/wkt2.json) - UTM CRS, defined with WKT2 only
 
 ### Composability with Multiscales and Spatial
 
@@ -325,6 +303,7 @@ Example:
     ]
   },
   "proj:code": "EPSG:32633",
+  "proj:wkt2": "PROJCRS[\"WGS 84 / UTM zone 33N\",BASEGEOGCRS[\"WGS 84\",ENSEMBLE[\"World Geodetic System 1984 ensemble\",MEMBER[\"World Geodetic System 1984 (Transit)\"],MEMBER[\"World Geodetic System 1984 (G730)\"],MEMBER[\"World Geodetic System 1984 (G873)\"],MEMBER[\"World Geodetic System 1984 (G1150)\"],MEMBER[\"World Geodetic System 1984 (G1674)\"],MEMBER[\"World Geodetic System 1984 (G1762)\"],MEMBER[\"World Geodetic System 1984 (G2139)\"],MEMBER[\"World Geodetic System 1984 (G2296)\"],ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[2.0]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]],CONVERSION[\"UTM zone 33N\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",15,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",0.9996,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Navigation and medium accuracy spatial referencing.\"],AREA[\"Between 12°E and 18°E, northern hemisphere between equator and 84°N, onshore and offshore. Austria. Bosnia and Herzegovina. Cameroon. Central African Republic. Chad. Congo. Croatia. Czechia. Democratic Republic of the Congo (Zaire). Gabon. Germany. Hungary. Italy. Libya. Malta. Niger. Nigeria. Norway. Poland. San Marino. Slovakia. Slovenia. Svalbard. Sweden. Vatican City State.\"],BBOX[0,12,84,18]],ID[\"EPSG\",32633]]",
   "spatial:dimensions": ["Y", "X"],
   "spatial:bbox": [500000.0, 4988000.0, 512000.0, 5000000.0]
 }
@@ -332,11 +311,11 @@ Example:
 
 In this example:
 
-- The group-level `proj:code`, `spatial:dimensions` and `spatial:bbox` apply to the arrays that are direct children of this group. When the layout assets are arrays, these are the resolution levels
-- When the layout assets are groups, the arrays are not direct children of this group. Each of these groups then declares `proj` and `spatial` again for its own arrays
-- Each layout item has its own `spatial:shape` and `spatial:transform` specific to that resolution
-- The multiscales convention defines the relative transformations between levels via the `transform` object
-- This separation keeps CRS information (`proj`) independent from spatial coordinate information (`spatial`)
+- The group-level `proj:code`, `proj:wkt2`, `spatial:dimensions` and `spatial:bbox` apply to the arrays that are direct children of this group. When the layout assets are arrays, these are the resolution levels.
+- When the layout assets are groups, the arrays are not direct children of this group. Each of these groups then declares `proj` and `spatial` again for its own arrays.
+- Each layout item has its own `spatial:shape` and `spatial:transform` specific to that resolution.
+- The multiscales convention defines the relative transformations between levels via the `transform` object.
+- This separation keeps CRS information (`proj`) independent from spatial coordinate information (`spatial`).
 
 See [examples/multiscales.json](examples/multiscales.json) for a complete composability example.
 
@@ -344,11 +323,11 @@ See [examples/multiscales.json](examples/multiscales.json) for a complete compos
 
 ### Why are `proj` and `spatial` separate conventions?
 
-As explained in the [rasterio documentation](https://rasterio.readthedocs.io/): "There are two parts to the georeferencing of raster datasets: the definition of the local, regional, or global system in which a raster's pixels are located; and the parameters by which pixel coordinates are transformed into coordinates in that system."
+As explained in the [rasterio documentation](https://rasterio.readthedocs.io/en/stable/topics/georeferencing.html): "There are two parts to the georeferencing of raster datasets: the definition of the local, regional, or global system in which a raster's pixels are located; and the parameters by which pixel coordinates are transformed into coordinates in that system."
 
-This fundamental distinction motivated the design decision ([zarr-conventions issue #9](https://github.com/zarr-conventions/zarr-conventions/issues/9)) to separate these concerns into two conventions:
+This fundamental distinction motivated the design decision ([proj issue #9](https://github.com/zarr-conventions/proj/issues/9)) to separate these concerns into two conventions:
 
-1. **`proj`** - Defines the coordinate reference system (CRS): the "local, regional, or global system" using EPSG codes, WKT2, or PROJJSON
+1. **`proj`** - Defines the coordinate reference system (CRS): the "local, regional, or global system" using a CRS identifier, WKT2, or PROJJSON
 2. **`spatial`** - Defines the coordinate transformation: the "parameters by which pixel coordinates are transformed" including transform matrices, bounding boxes, and dimension mappings
 
 This separation provides several benefits:
@@ -359,7 +338,7 @@ This separation provides several benefits:
 - **Tool interoperability**: Non-geospatial tools can use spatial coordinates without understanding CRS specifications
 - **Modular composition**: Each convention can evolve independently
 
-### Why does the "proj" convention allow inheritance from a group to direct child arrays?
+### Why does the `proj` convention allow inheritance from a group to direct child arrays?
 
 The inheritance model addresses a fundamental pattern in geospatial data organization: multiple arrays (e.g., different bands, variables, or time steps) often share the same coordinate reference system. By defining `proj` at the group level, users can:
 
@@ -370,32 +349,32 @@ The inheritance model addresses a fundamental pattern in geospatial data organiz
 
 This pattern is especially valuable for satellite imagery, climate models, and other geospatial datasets where dozens or hundreds of arrays share the same CRS.
 
-### Why does the "proj" convention not support multi-level inheritance (e.g., from a group to grand-child arrays)?
+### Why does the `proj` convention not support multi-level inheritance (e.g., from a group to grandchild arrays)?
 
 Limiting inheritance to direct children keeps the convention simple and predictable:
 
 1. **Clear scope**: Users can immediately understand which arrays inherit CRS metadata by looking at the group's direct children
-2. **Avoid ambiguity**: Multi-level inheritance would require complex rules for handling intermediate groups that may or may not define their own projections
+2. **Avoid ambiguity**: Multi-level inheritance would require complex rules for handling intermediate groups that may or may not define their own CRS
 3. **Explicit organization**: Zarr hierarchies can be arbitrarily deep; limiting inheritance to one level encourages intentional data organization
 4. **Implementation simplicity**: Parsers only need to check one level up, not traverse the entire hierarchy
 
 If nested groups need the same CRS, users can either:
-- Define `proj` at each group level where needed (e.g. multiscale datasets)
+
+- Define `proj` at each group level where needed (e.g., multiscale datasets)
 - Restructure their hierarchy to keep related arrays as direct children of a common parent
 
-### Why does the "proj" convention support child arrays overriding parent group CRS definitions?
+### Why does the `proj` convention support child arrays overriding parent group CRS definitions?
 
 Array-level overrides provide necessary flexibility for real-world use cases:
 
-1. **Mixed projections**: An array might be reprojected to a different CRS than the group default
+1. **Mixed CRSs**: An array might be reprojected to a different CRS than the group default
 2. **Legacy data migration**: When importing data, some arrays might have unique CRS definitions that need preservation
-3. **Specialized processing**: Some arrays may require different CRS representations (e.g., using WKT2 instead of EPSG code)
+3. **Specialized processing**: Some arrays may require different CRS representations (e.g., using WKT2 instead of a CRS identifier)
 
 Without override capability, users would be forced to create separate groups for each CRS variation, leading to unnecessarily fragmented hierarchies.
 
-## Acknowledgements
+## Acknowledgments
 
 The template is based on the [STAC extensions template](https://github.com/stac-extensions/template/blob/main/README.md).
 
-The convention was copied and modified from
-https://github.com/zarr-developers/zarr-extensions/pull/21 and [https://github.com/EOPF-Explorer/data-model/blob/main/attributes/geo/proj/](https://github.com/EOPF-Explorer/data-model/blob/main/attributes/geo/proj/).
+The convention was copied and modified from [zarr-extensions pull request #21](https://github.com/zarr-developers/zarr-extensions/pull/21) and the [EOPF-Explorer data model](https://github.com/EOPF-Explorer/data-model/tree/main/attributes/geo/proj).

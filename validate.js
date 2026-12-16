@@ -14,7 +14,7 @@
  *   0  document is valid
  *   1  invalid arguments, or the document failed validation
  *
- * Run `npm test` to validate every file in examples/ at once.
+ * Run `pnpm test` to validate every file in examples/ at once.
  */
 import Ajv from 'ajv';
 import fs from 'fs';
@@ -25,7 +25,7 @@ const dataPath = process.argv[3];
 
 if (!schemaPath || !dataPath) {
   console.error('Usage: node validate.js <schema.json> <data.json>');
-  console.error('Example: node validate.js schema.json examples/epsg3587.json');
+  console.error('Example: node validate.js schema.json examples/epsg3857.json');
   process.exit(1);
 }
 
