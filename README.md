@@ -23,6 +23,7 @@ This convention focuses solely on CRS definitions. For spatial coordinate inform
     - [EPSG:26711](examples/epsg26711.json)
     - [EPSG:3857](examples/epsg3857.json)
     - [wkt2](examples/wkt2.json)
+    - [PROJJSON](examples/projjson.json)
     - [composition with multiscales](examples/multiscales.json)
 
 ## Motivation
@@ -59,7 +60,7 @@ The convention must be registered in `zarr_conventions`:
 }
 ```
 
-The [Zarr Conventions Specification](https://github.com/zarr-conventions/zarr-conventions-spec) defines the Convention Metadata Object and how a reader identifies the convention.
+The [Zarr Conventions Specification](https://github.com/zarr-conventions/zarr-conventions-spec) defines the Convention Metadata Object and how a reader identifies the convention. The `uuid` and `schema_url` are required. The `spec_url`, `name` and `description` are optional; when present, they MUST have the values shown above. The object MUST NOT have other properties.
 
 ## Applicable To
 
@@ -85,7 +86,7 @@ All properties use the `proj:` namespace prefix and are placed at the root `attr
 
 ### Field Details
 
-Additional properties are allowed.
+Additional properties are allowed, except names that start with `proj:` and that this convention does not define (see [Versioning and Compatibility](#versioning-and-compatibility)).
 
 #### proj:code
 
@@ -119,10 +120,11 @@ WKT2 (ISO 19162) CRS representation
 
 * **Type**: `string`
 * **Required**: Conditional (see [Properties](#properties))
+* **Pattern**: `^\s*[A-Za-z]*[Cc][Rr][Ss]\s*[\[(]`
 
 The CRS of the data, as a WKT2 string conforming to ISO 19162:2019 ([OGC 18-010r11](https://docs.ogc.org/is/18-010r11/18-010r11.pdf)) or ISO 19162:2015 ([OGC 12-063r5](https://docs.ogc.org/is/12-063r5/12-063r5.html)).
 
-Writers SHOULD use ISO 19162:2019. Readers SHOULD accept both revisions. A WKT1 string MUST NOT be used.
+Writers SHOULD use ISO 19162:2019. Readers SHOULD accept both revisions. A WKT1 string MUST NOT be used. The root keyword of the string MUST be a CRS keyword, such as `GEOGCRS`, `PROJCRS` or `COMPOUNDCRS`.
 
 This field SHOULD be omitted in the following cases:
 
@@ -138,6 +140,7 @@ PROJJSON CRS representation
 
 The CRS of the data, as a [PROJJSON](https://proj.org/en/stable/specifications/projjson.html) object,
 see the [JSON Schema](https://proj.org/schemas/v0.7/projjson.schema.json) for details.
+The object MUST be a CRS, not another PROJJSON object such as a datum or an ellipsoid.
 
 This field SHOULD be omitted in the following cases:
 
@@ -157,6 +160,10 @@ From `v1.0`, the convention follows the compatibility rules of [Semantic Version
 - A tag is never moved. There is no patch number, so a correction to the text that changes no requirement is published as a new minor version.
 
 The schema of each `v1.x` version accepts the `schema_url` and `spec_url` of that version and of each earlier `v1.x` version. It does not accept the URLs of a later version, of `v0.x`, or of another major version.
+
+### Schema Validation
+
+The JSON Schema checks the structure of the metadata, not full conformance to this convention. For example, it does not check that a CRS definition is complete and correct, that multiple representations describe the same CRS, or how a CRS applies from a group to its arrays.
 
 ### Compatibility Guarantees
 
@@ -268,6 +275,7 @@ See the following examples for different CRS representations:
 - [examples/epsg3857.json](examples/epsg3857.json) - Web Mercator CRS, defined with a CRS identifier
 - [examples/epsg26711.json](examples/epsg26711.json) - UTM CRS, defined with a CRS identifier
 - [examples/wkt2.json](examples/wkt2.json) - CRS defined using WKT2 format
+- [examples/projjson.json](examples/projjson.json) - UTM CRS, defined with WKT2 and PROJJSON
 
 ### Composability with Multiscales and Spatial
 
