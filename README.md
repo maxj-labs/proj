@@ -29,8 +29,8 @@ Examples:
 
 - Provides simple, standardized CRS encoding without complex nested structures
 - Is compatible with existing geospatial tools (GDAL, rasterio, pyproj)
-- Has a modular design: focuses solely on CRS definitions, composable with spatial coordinate conventions
-- Enables composability: can extend other conventions like multiscales with CRS information
+- Has a modular design that focuses solely on CRS definitions and composes with spatial coordinate conventions
+- Can extend other conventions, such as multiscales, with CRS information
 
 ## Inheritance Model
 
