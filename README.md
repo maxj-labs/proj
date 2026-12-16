@@ -62,7 +62,7 @@ The convention MUST be registered in `zarr_conventions`:
 }
 ```
 
-The [Zarr Conventions Specification](https://github.com/zarr-conventions/zarr-conventions-spec) defines the Convention Metadata Object and how a reader identifies the convention. The `uuid` and `schema_url` are required. The `spec_url`, `name` and `description` are optional; when present, they MUST have the values shown above. The object MUST NOT have other properties.
+The [Zarr Conventions Specification](https://github.com/zarr-conventions/zarr-conventions-spec) defines the Convention Metadata Object and how a reader identifies the convention. The `uuid` and `schema_url` are required. The `spec_url`, `name` and `description` are optional. When present, `name` and `description` MUST have the values shown above, and the tag in the `spec_url` MUST agree with the tag in the `schema_url` (see [Versioning and Compatibility](#versioning-and-compatibility)).
 
 ## Applicable To
 
