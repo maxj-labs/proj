@@ -27,10 +27,12 @@ Examples:
 
 ## Motivation
 
-- Provides simple, standardized CRS encoding without complex nested structures
-- Is compatible with existing geospatial tools (GDAL, rasterio, pyproj)
-- Has a modular design that focuses solely on CRS definitions and composes with spatial coordinate conventions
-- Can extend other conventions, such as multiscales, with CRS information
+The goals of this convention include providing:
+
+- Simple, standardized CRS encoding without complex nested structures
+- Compatibility with existing geospatial tools (GDAL, rasterio, pyproj)
+- Modularity, by covering only CRS definitions and leaving spatial coordinates to other conventions
+- Composability with other conventions, such as multiscales and spatial, which it extends with CRS information
 
 ## Inheritance Model
 
