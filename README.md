@@ -202,6 +202,7 @@ The `proj` convention defines only the coordinate reference system. For complete
 {
   "zarr_format": 3,
   "node_type": "array",
+  "dimension_names": ["Y", "X"],
   "attributes": {
     "zarr_conventions": [
       {
